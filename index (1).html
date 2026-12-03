@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSVP – WNM Network Christmas-Ish Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #b3202a;
+    --red-dark: #7d1219;
+    --green: #1f5c3a;
+    --green-dark: #123b25;
+    --gold: #d4a73a;
+    --cream: #fffaf0;
+    --ink: #2b2b2b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.06) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(212,167,58,0.10) 0, transparent 45%),
+      linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #17482d 100%);
+    padding: 32px 16px 60px;
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--cream);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    overflow: hidden;
+    border: 3px solid var(--gold);
+  }
+  /* candy-cane stripe */
+  .stripe {
+    height: 14px;
+    background: repeating-linear-gradient(45deg, var(--red) 0 14px, #fff 14px 28px);
+  }
+  header {
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    color: #fff;
+    text-align: center;
+    padding: 28px 24px 26px;
+    position: relative;
+  }
+  .holly { font-size: 34px; line-height: 1; letter-spacing: 6px; }
+  header h1 {
+    font-family: 'Mountains of Christmas', 'Lora', serif;
+    font-size: clamp(30px, 6vw, 44px);
+    margin: 8px 0 6px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    line-height: 1.1;
+  }
+  header .details {
+    font-size: 17px;
+    color: #fbe7b5;
+    margin: 0;
+  }
+  header .details strong { color: #fff; }
+
+  form { padding: 26px 28px 30px; }
+  .q {
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e2d6bd;
+    animation: fadeIn .35s ease;
+  }
+  .q:last-of-type { border-bottom: none; }
+  .q label.title, .q .title {
+    display: block;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+  .req { color: var(--red); }
+  .sub {
+    font-size: 14px;
+    color: #6b5d45;
+    font-style: italic;
+    margin: 0 0 12px;
+  }
+  .hidden { display: none !important; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .choices.stack { flex-direction: column; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 2px solid #d9cbb0;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all .15s ease;
+    min-width: 110px;
+    width: 100%;
+  }
+  .choice span::before {
+    content: "";
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid #b9a77f;
+    flex-shrink: 0;
+    transition: all .15s ease;
+  }
+  .choice span:hover { border-color: var(--gold); }
+  .choice input:checked + span {
+    border-color: var(--red);
+    background: #fdf0ef;
+    color: var(--red-dark);
+    font-weight: 600;
+  }
+  .choice input:checked + span::before {
+    border-color: var(--red);
+    background: radial-gradient(circle, var(--red) 0 45%, #fff 50%);
+  }
+  .choice input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 2px solid #d9cbb0;
+    border-radius: 10px;
+    background: #fff;
+    margin-top: 8px;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(31,92,58,0.15); }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 14px;
+    margin-top: 8px;
+    display: none;
+  }
+  .q.invalid .error-msg { display: block; }
+  .q.invalid input[type="text"], .q.invalid .choice span { border-color: var(--red); }
+
+  .guest-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--green);
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 6px 0 20px;
+    font-size: 17px;
+  }
+  .guest-count .num {
+    font-family: 'Mountains of Christmas', serif;
+    font-size: 34px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 15px;
+    font-size: 19px;
+    font-family: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .1s ease, box-shadow .15s ease;
+    box-shadow: 0 4px 0 #5a0d12;
+  }
+  button[type="submit"]:hover { transform: translateY(-1px); }
+  button[type="submit"]:active { transform: translateY(2px); box-shadow: 0 2px 0 #5a0d12; }
+  button[disabled] { opacity: .7; cursor: wait; }
+
+  .form-error {
+    background: #fdecea;
+    border: 1px solid var(--red);
+    color: var(--red-dark);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 15px;
+  }
+
+  .thanks { text-align: center; padding: 40px 28px 46px; }
+  .thanks .big { font-size: 56px; }
+  .thanks h2 {
+    font-family: 'Mountains of Christmas', serif;
+    color: var(--red);
+    font-size: 38px;
+    margin: 8px 0;
+  }
+  .thanks p { font-size: 17px; margin: 6px 0; }
+
+  footer {
+    text-align: center;
+    font-size: 13px;
+    color: #8a7a5c;
+    padding: 0 20px 18px;
+  }
+  .hp { position: absolute; left: -9999px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 480px) {
+    form { padding: 20px 18px 24px; }
+    .choices:not(.stack) .choice { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="card">
+  <div class="stripe"></div>
+  <header>
+    <div class="holly">🎄 ❄️ 🎁</div>
+    <h1>WNM Network<br>Christmas-Ish Party</h1>
+    <p class="details"><strong>January 7th, 5:00pm</strong><br>at Indian Crossing Casino</p>
+  </header>
+
+  <form id="rsvp" novalidate>
+    <div id="formError" class="form-error hidden"></div>
+
+    <!-- Honeypot (spam trap, hidden from people) -->
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+
+    <!-- Entry 1 -->
+    <div class="q" id="q-attending">
+      <span class="title">Will you be attending? <span class="req">*</span></span>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="attending" value="YES"><span>YES</span></label>
+        <label class="choice"><input type="radio" name="attending" value="NO"><span>NO</span></label>
+      </div>
+      <div class="error-msg">Please let us know if you'll be attending.</div>
+    </div>
+
+    <!-- Entry 2 (shown for YES and NO) -->
+    <div class="q hidden" id="q-name">
+      <label class="title" for="name">Your Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" autocomplete="name">
+      <div class="error-msg">Please enter your name.</div>
+    </div>
+
+    <!-- Entry 3 -->
+    <div class="q hidden" id="q-entree">
+      <span class="title">Please select 1 entree. <span class="req">*</span></span>
+      <p class="sub">Menu will include dinner rolls, mixed green salad, homestyle mashed potatoes, roasted asparagus spears, and mini dessert shooters.</p>
+      <div class="choices stack">
+        <label class="choice"><input type="radio" name="entree" value="Fettuccini Alfredo"><span>Fettuccini Alfredo</span></label>
+        <label class="choice"><input type="radio" name="entree" value="Lemon Pepper Chicken Thighs"><span>Lemon Pepper Chicken Thighs</span></label>
+        <label class="choice"><input type="radio" name="entree" value="Beef Tips"><span>Beef Tips</span></label>
+      </div>
+      <div class="error-msg">Please select an entree.</div>
+    </div>
+
+    <!-- Entry 4 -->
+    <div class="q hidden" id="q-spouse">
+      <span class="title">Will your spouse be attending? <span class="req">*</span></span>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="spouse" value="YES"><span>YES</span></label>
+        <label class="choice"><input type="radio" name="spouse" value="NO"><span>NO</span></label>
+      </div>
+      <div class="error-msg">Please let us know if your spouse will be attending.</div>
+    </div>
+
+    <!-- Entry 5 -->
+    <div class="q hidden" id="q-spouse-name">
+      <label class="title" for="spouseName">Spouse Name <span class="req">*</span></label>
+      <input type="text" id="spouseName" name="spouseName">
+      <div class="error-msg">Please enter your spouse's name.</div>
+    </div>
+
+    <!-- Entry 6 -->
+    <div class="q hidden" id="q-spouse-entree">
+      <span class="title">Please select 1 entree for your spouse. <span class="req">*</span></span>
+      <p class="sub">Menu will include dinner rolls, mixed green salad, homestyle mashed potatoes, roasted asparagus spears, and mini dessert shooters.</p>
+      <div class="choices stack">
+        <label class="choice"><input type="radio" name="spouseEntree" value="Fettuccini Alfredo"><span>Fettuccini Alfredo</span></label>
+        <label class="choice"><input type="radio" name="spouseEntree" value="Lemon Pepper Chicken Thighs"><span>Lemon Pepper Chicken Thighs</span></label>
+        <label class="choice"><input type="radio" name="spouseEntree" value="Beef Tips"><span>Beef Tips</span></label>
+      </div>
+      <div class="error-msg">Please select an entree for your spouse.</div>
+    </div>
+
+    <!-- Entry 7 -->
+    <div id="submit-area" class="hidden">
+      <div class="guest-count">
+        <span>Total guests in your party</span>
+        <span class="num" id="guestNum">0</span>
+      </div>
+      <button type="submit" id="submitBtn">Submit RSVP 🎅</button>
+    </div>
+  </form>
+
+  <div id="thanks" class="thanks hidden">
+    <div class="big">🎄</div>
+    <h2 id="thanksTitle">Thank you!</h2>
+    <p id="thanksMsg"></p>
+  </div>
+
+  <footer>Questions? Contact deb@wnmdag.org</footer>
+  <div class="stripe"></div>
+</div>
+
+<script>
+(function () {
+  // ===== Settings =====
+  var SEND_TO = "deb@wnmdag.org";
+  var CC_TO   = "jason@wnmdag.org";
+  var ENDPOINT = "https://formsubmit.co/ajax/" + SEND_TO;
+
+  var form = document.getElementById("rsvp");
+  var $ = function (id) { return document.getElementById(id); };
+  var val = function (name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  };
+  var show = function (id, on) { $(id).classList.toggle("hidden", !on); };
+
+  // Which questions are currently visible, based on answers
+  function visibleSteps() {
+    var a = val("attending");
+    var s = val("spouse");
+    return {
+      name:         a === "YES" || a === "NO",
+      entree:       a === "YES",
+      spouse:       a === "YES",
+      spouseName:   a === "YES" && s === "YES",
+      spouseEntree: a === "YES" && s === "YES",
+      submit:       a === "YES" || a === "NO"
+    };
+  }
+
+  function guestCount() {
+    var a = val("attending"), s = val("spouse");
+    if (a !== "YES") return 0;          // NO (or blank) = 0 guests
+    return s === "YES" ? 2 : 1;          // YES+YES = 2, YES+NO (or not yet answered) = 1
+  }
+
+  function update() {
+    var v = visibleSteps();
+    show("q-name", v.name);
+    show("q-entree", v.entree);
+    show("q-spouse", v.spouse);
+    show("q-spouse-name", v.spouseName);
+    show("q-spouse-entree", v.spouseEntree);
+    show("submit-area", v.submit);
+    $("guestNum").textContent = guestCount();
+    // clear error styling on anything just answered
+    form.querySelectorAll(".q.invalid").forEach(function (q) {
+      if (isAnswered(q.id)) q.classList.remove("invalid");
+    });
+  }
+
+  function isAnswered(qid) {
+    switch (qid) {
+      case "q-attending":     return !!val("attending");
+      case "q-name":          return $("name").value.trim() !== "";
+      case "q-entree":        return !!val("entree");
+      case "q-spouse":        return !!val("spouse");
+      case "q-spouse-name":   return $("spouseName").value.trim() !== "";
+      case "q-spouse-entree": return !!val("spouseEntree");
+    }
+    return true;
+  }
+
+  function validate() {
+    var v = visibleSteps();
+    var required = ["q-attending"];
+    if (v.name) required.push("q-name");
+    if (v.entree) required.push("q-entree");
+    if (v.spouse) required.push("q-spouse");
+    if (v.spouseName) required.push("q-spouse-name");
+    if (v.spouseEntree) required.push("q-spouse-entree");
+    var firstBad = null;
+    required.forEach(function (id) {
+      var ok = isAnswered(id);
+      $(id).classList.toggle("invalid", !ok);
+      if (!ok && !firstBad) firstBad = $(id);
+    });
+    if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+    return !firstBad;
+  }
+
+  // Build the data that gets emailed. Only answers to visible questions are included.
+  function buildPayload() {
+    var v = visibleSteps();
+    var name = $("name").value.trim();
+    var guests = guestCount();
+    var attending = val("attending");
+    var data = {
+      _subject: "Christmas Party RSVP: " + name + " – " +
+                (attending === "YES" ? "Attending (" + guests + (guests === 1 ? " guest)" : " guests)") : "Not Attending"),
+      _cc: CC_TO,
+      _template: "table",
+      _captcha: "false",
+      "Attending": attending,
+      "Name": name
+    };
+    if (v.entree) data["Entree"] = val("entree");
+    if (v.spouse) data["Spouse Attending"] = val("spouse");
+    if (v.spouseName) data["Spouse Name"] = $("spouseName").value.trim();
+    if (v.spouseEntree) data["Spouse Entree"] = val("spouseEntree");
+    data["Total Guests"] = String(guests);
+    return data;
+  }
+  window.__buildPayload = buildPayload; // used for testing
+
+  form.addEventListener("change", update);
+  form.addEventListener("input", update);
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("formError").classList.add("hidden");
+    if (!validate()) return;
+
+    // Spam bot filled the hidden field: pretend success, send nothing
+    if (form.querySelector('input[name="_honey"]').value) { showThanks(); return; }
+
+    var btn = $("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(buildPayload())
+    })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+    .then(function (res) {
+      var success = res.ok && String(res.body.success) === "true";
+      if (!success) throw new Error(res.body.message || "Submission failed.");
+      showThanks();
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Submit RSVP 🎅";
+      var box = $("formError");
+      box.textContent = "Sorry, your RSVP could not be sent. Please try again, or email deb@wnmdag.org. (" + err.message + ")";
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  function showThanks() {
+    var attending = val("attending") === "YES";
+    var guests = guestCount();
+    $("thanksTitle").textContent = attending ? "See you there!" : "Thank you!";
+    $("thanksMsg").textContent = attending
+      ? "Your RSVP for " + guests + (guests === 1 ? " guest" : " guests") + " has been received. Merry Christmas-ish!"
+      : "We're sorry you can't make it. Your response has been received. Happy Holidays!";
+    form.classList.add("hidden");
+    $("thanks").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  update();
+
+  // ===== Snowfall =====
+  var c = $("snow"), ctx = c.getContext("2d"), flakes = [];
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  resize(); addEventListener("resize", resize);
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (var i = 0; i < (reduce ? 0 : 90); i++) {
+    flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+                  r: Math.random() * 2.6 + 0.8, s: Math.random() * 0.8 + 0.3, d: Math.random() * 2 * Math.PI });
+  }
+  (function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    flakes.forEach(function (f) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+      if (f.y > c.height + 5) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 2 * Math.PI); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+</body>
+</html>
